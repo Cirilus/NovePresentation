@@ -1,0 +1,119 @@
+services:
+  onlyoffice:
+    platform: linux/amd64
+    image: onlyoffice/documentserver:latest
+    environment:
+      JWT_ENABLED: "true"
+      # Keep this in sync with auth.jwt_secret from backend/config.yaml.
+      JWT_SECRET: "novabanner-dev-secret-change-me"
+      ALLOW_PRIVATE_IP_ADDRESS: "true"
+      ALLOW_META_IP_ADDRESS: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8082:80"
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: novabanner
+      POSTGRES_USER: novabanner
+      POSTGRES_PASSWORD: novabanner
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  garage:
+    image: dxflrs/garage:v2.1.0
+    restart: unless-stopped
+    volumes:
+      - ./infra/garage/garage.toml:/etc/garage.toml:ro
+      - garage_meta:/var/lib/garage/meta
+      - garage_data:/var/lib/garage/data
+    ports:
+      - "3900:3900"
+      - "3901:3901"
+      - "3902:3902"
+      - "3903:3903"
+
+  garage-init:
+    build:
+      context: ./infra/garage
+      dockerfile: init.Dockerfile
+    depends_on:
+      - garage
+    volumes:
+      - ./infra/garage/garage.toml:/etc/garage.toml:ro
+      - ./infra/garage/bootstrap.sh:/bootstrap.sh:ro
+      - garage_meta:/var/lib/garage/meta
+    entrypoint: ["/bin/sh", "/bootstrap.sh"]
+    environment:
+      GARAGE_ACCESS_KEY_ID: GK0A1B2C3D4E5F60718293A4BC
+      GARAGE_SECRET_ACCESS_KEY: 0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0
+      GARAGE_BUCKET_NAME: novabanner
+      GARAGE_KEY_NAME: novabanner
+
+  garage-webui:
+    image: khairul169/garage-webui:latest
+    depends_on:
+      - garage
+      - garage-init
+    environment:
+      API_BASE_URL: http://garage:3903
+      S3_ENDPOINT_URL: http://garage:3900
+    ports:
+      - "3909:3909"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      # Compose keeps network-specific addresses in env, while app settings stay in backend/config.yaml.
+      ONLYOFFICE__BACKEND_URL: http://backend:8000
+      STORAGE__POSTGRES__DSN: postgresql+psycopg://novabanner:novabanner@postgres:5432/novabanner
+      STORAGE__QDRANT__URL: http://qdrant:6333
+      STORAGE__GARAGE__S3_ENDPOINT: http://garage:3900
+      STORAGE__GARAGE__LOCAL_STORAGE_DIR: /app/.data/storage
+    depends_on:
+      onlyoffice:
+        condition: service_started
+      postgres:
+        condition: service_started
+      qdrant:
+        condition: service_started
+      garage-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./backend/config.yaml:/app/config.yaml:ro
+      - backend_data:/app/.data
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: http://localhost:8000
+    depends_on:
+      - backend
+      - onlyoffice
+    ports:
+      - "3000:3000"
+
+volumes:
+  postgres_data:
+  qdrant_storage:
+  garage_meta:
+  garage_data:
+  backend_data:

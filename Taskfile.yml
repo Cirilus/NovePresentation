@@ -1,0 +1,92 @@
+version: "3"
+
+tasks:
+  infra-up:
+    desc: Start local infrastructure from docker-compose.local.yml
+    cmds:
+      - docker compose -f docker-compose.local.yml up -d
+
+  infra-down:
+    desc: Stop local infrastructure from docker-compose.local.yml
+    cmds:
+      - docker compose -f docker-compose.local.yml down
+
+  infra-logs:
+    desc: Tail local infrastructure logs
+    cmds:
+      - docker compose -f docker-compose.local.yml logs -f --tail=200
+
+  backend-install:
+    desc: Install backend dependencies with uv
+    dir: backend
+    cmds:
+      - uv sync
+
+  backend:
+    desc: Run backend locally (started manually)
+    dir: backend
+    cmds:
+      - uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include '*.yaml' --reload-include '*.yml'
+
+  backend-openai:
+    desc: Run backend with Agno using OpenAI Responses provider
+    dir: backend
+    env:
+      LLM__PROVIDER: openai
+      LLM__OPENROUTER__USE_RESPONSES_API: "false"
+      LLM__OPENROUTER__USE_FREE_MODEL: "false"
+      # llm.openai.api_key and llm.model_id can be set in backend/config.yaml
+    cmds:
+      - uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include '*.yaml' --reload-include '*.yml'
+
+  backend-openrouter-free:
+    desc: Run backend with Agno using OpenRouter and auto-selected free model
+    dir: backend
+    env:
+      LLM__PROVIDER: openrouter
+      LLM__OPENROUTER__USE_RESPONSES_API: "false"
+      LLM__OPENROUTER__USE_FREE_MODEL: "true"
+      # llm.openrouter.api_key should be set in backend/config.yaml
+    cmds:
+      - uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include '*.yaml' --reload-include '*.yml'
+
+  backend-groq:
+    desc: Run backend with Agno using Groq and model from config.yaml
+    dir: backend
+    env:
+      LLM__PROVIDER: groq
+      # Set llm.model_id and llm.groq.api_key in backend/config.yaml
+    cmds:
+      - uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include '*.yaml' --reload-include '*.yml'
+
+  backend-google-ai-studio:
+    desc: Run backend with Agno using Google AI Studio Gemini
+    dir: backend
+    env:
+      LLM__PROVIDER: google
+      LLM__MODEL_ID: gemini-3.1-flash-lite-preview
+      LLM__MAX_RETRIES: "3"
+      LLM__RETRY_INITIAL_DELAY_SECONDS: "8"
+      AGENT__EXTRACT_BRANDBOOK_ON_PRESENTATION_EDIT: "false"
+      AGENT__USE_CONTEXT_AGENT_ON_EDIT: "false"
+      # Set llm.google.api_key in backend/config.yaml or LLM__GOOGLE__API_KEY
+    cmds:
+      - uv run python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload --reload-include '*.yaml' --reload-include '*.yml'
+
+  frontend-install:
+    desc: Install frontend dependencies with bun
+    dir: frontend
+    cmds:
+      - bun install
+
+  frontend:
+    desc: Run frontend locally (started manually)
+    dir: frontend
+    cmds:
+      - bun run dev
+
+  validate-parser:
+    desc: Validate Python parsing/export pipeline
+    dir: backend
+    cmds:
+      - uv run python scripts/validate_presentation_pipeline.py

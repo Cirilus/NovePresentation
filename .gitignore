@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Node
+node_modules/
+.next/
+*.tsbuildinfo
+test-results/
+.playwright-cli/
+
+# Environment
+.env
+.env.local
+backend/config.yaml
+
+# OS
+.DS_Store
+
+.data
+.vscode
+validation

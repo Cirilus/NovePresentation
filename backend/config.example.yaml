@@ -1,0 +1,63 @@
+app:
+  name: NovaBanner API
+  log_level: INFO
+  cors_origins:
+    - http://localhost:3000
+
+onlyoffice:
+  server_url: http://localhost:8082
+  backend_url: http://host.docker.internal:8000
+
+auth:
+  username: admin
+  password: novabanner
+  display_name: Оператор NovaBanner
+  jwt_secret: novabanner-dev-secret-change-me
+  jwt_algorithm: HS256
+  access_token_ttl_minutes: 480
+  doc_token_ttl_minutes: 30
+
+slide_matcher:
+  model_name: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+  model_device: null
+  max_slides_per_request: 500
+  max_elements_per_slide: 64
+  max_element_text_chars: 600
+
+agent:
+  auto_extract_brandbook: true
+  extract_brandbook_on_presentation_edit: true
+  use_context_agent_on_edit: true
+
+llm:
+  provider: openai
+  model_id: gpt-5-mini
+  max_retries: 2
+  retry_initial_delay_seconds: 4.0
+  retry_backoff_factor: 2.0
+  openai:
+    api_key: null
+  openrouter:
+    use_responses_api: false
+    use_free_model: false
+    api_key: null
+    app_url: http://localhost
+    app_title: novapresentation-backend
+  groq:
+    api_key: null
+  google:
+    api_key: null
+
+storage:
+  postgres:
+    dsn: postgresql+psycopg://novabanner:novabanner@localhost:5432/novabanner
+  garage:
+    s3_endpoint: http://localhost:3900
+    s3_region: garage
+    access_key_id: GK0A1B2C3D4E5F60718293A4BC
+    secret_access_key: 0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0
+    bucket_name: novabanner
+    local_storage_dir: .data/storage
+  qdrant:
+    url: http://localhost:6333
+    collection_name: novabanner_slide_vectors

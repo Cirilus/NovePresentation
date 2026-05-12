@@ -1,0 +1,125 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 12% 6%, rgba(13, 148, 136, 0.18), transparent 38%),
+    radial-gradient(circle at 92% 2%, rgba(14, 116, 144, 0.16), transparent 40%),
+    linear-gradient(180deg, #f4f7fb 0%, #eef4fb 55%, #f9fbff 100%);
+}
+
+body {
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  color: #10243a;
+}
+
+.auth-root {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.auth-card {
+  width: min(520px, 100%);
+}
+
+.workspace-root {
+  min-height: 100vh;
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 18px 14px 28px;
+  display: grid;
+  gap: 14px;
+}
+
+.workspace-topbar {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.workspace-content {
+  display: grid;
+  gap: 14px;
+}
+
+.onlyoffice-editor-shell {
+  width: 100%;
+  height: clamp(560px, calc(100vh - 260px), 920px);
+  min-height: 560px;
+  padding: 8px;
+}
+
+.onlyoffice-editor {
+  width: 100%;
+  height: 100%;
+  border: 1px solid #c5d6e7;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.onlyoffice-editor iframe {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+}
+
+.slide-thumb-canvas {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid #d6e0ea;
+  border-radius: 10px;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #f5f8fb 100%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(16, 36, 58, 0.04),
+      rgba(16, 36, 58, 0.04) 1px,
+      transparent 1px,
+      transparent 28px
+    );
+}
+
+.slide-thumb-element {
+  position: absolute;
+  border: 1px solid;
+  border-radius: 6px;
+  padding: 2px 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-start;
+}
+
+.slide-thumb-element > span {
+  color: #21374d;
+  font-size: 9px;
+  line-height: 1.15;
+  white-space: normal;
+  word-break: break-word;
+}
+
+@media (max-width: 840px) {
+  .workspace-root {
+    padding: 12px 10px 20px;
+  }
+
+  .onlyoffice-editor-shell {
+    height: clamp(420px, calc(100vh - 220px), 78vh);
+    min-height: 420px;
+    padding: 6px;
+  }
+
+  .slide-thumb-element > span {
+    font-size: 8px;
+  }
+}
